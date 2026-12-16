@@ -997,7 +997,7 @@ impl WorldGenerator for Kotlin {
                         val (addr, size) = allocations[i]
                         if (addr != 0 && size > 0) {{
                             try {{
-                                componentModelRealloc(addr, size, 0)
+                                val _ = componentModelRealloc(addr, size, 0)
                             }} catch (_: NotImplementedError) {{
                             }}
                         }}
@@ -1455,7 +1455,7 @@ impl WorldGenerator for Kotlin {
                         }}
                     }} finally {{
                         if (!finished && handle != 0) {{
-                            vtable.cancelRead(handle)
+                            val _ = vtable.cancelRead(handle)
                         }}
                         alloc.freeAll()
                     }}
@@ -1502,7 +1502,7 @@ impl WorldGenerator for Kotlin {
                         }}
                     }} finally {{
                         if (!finished && handle != 0) {{
-                            vtable.cancelWrite(handle)
+                            val _ = vtable.cancelWrite(handle)
                         }}
                         alloc.freeAll()
                     }}
@@ -1566,7 +1566,7 @@ impl WorldGenerator for Kotlin {
                         }}
                     }} finally {{
                         if (!finished && handle != 0) {{
-                            vtable.cancelRead(handle)
+                            val _ = vtable.cancelRead(handle)
                         }}
                         alloc.freeAll()
                     }}
@@ -1624,7 +1624,7 @@ impl WorldGenerator for Kotlin {
                         }}
                     }} finally {{
                         if (!finished && handle != 0) {{
-                            vtable.cancelWrite(handle)
+                            val _ = vtable.cancelWrite(handle)
                         }}
                         alloc.freeAll()
                     }}
@@ -3884,7 +3884,7 @@ impl Bindgen for FunctionBindgen<'_, '_> {
 
                 let op0 = &operands[0];
                 let bind_ok = if result.ok.is_some() {
-                    format!("val {ok_payload} = {op0}.getOrThrow()!!\n")
+                    format!("val {ok_payload} = {op0}.getOrThrow()\n")
                 } else {
                     String::new()
                 };

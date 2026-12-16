@@ -29,13 +29,6 @@ struct KotlincWasm {
 impl KotlincWasm {
     const MODULE_BASE_NAME: &str = "main";
 
-    const DISABLED_WARNINGS: &[&str] = &[
-        "REDUNDANT_ELSE_IN_WHEN",
-        "UNCHECKED_CAST",
-        // we assert this on options, but not all options are represented using nullable types
-        "UNNECESSARY_NOT_NULL_ASSERTION",
-    ];
-
     fn compile(&self, unique_test_str: &str, files: &[PathBuf]) -> Result<()> {
         self.compile_to_wasm(unique_test_str, files).map(|_| ())
     }
@@ -68,11 +61,10 @@ impl KotlincWasm {
             .collect::<Vec<_>>()
             .join(" ");
 
-        let flags_for_disabled_warnings = Self::DISABLED_WARNINGS
-            .iter()
-            .map(|&flag| format!("-Xwarning-level={flag}:disabled"))
-            .collect::<Vec<_>>()
-            .join(" ");
+        let warning_flags = "-Xwarning-level=REDUNDANT_ELSE_IN_WHEN:disabled \
+            -Xwarning-level=UNCHECKED_CAST:disabled \
+            -Xwarning-level=UNNECESSARY_NOT_NULL_ASSERTION:error \
+            -Xwarning-level=RETURN_VALUE_NOT_USED:error";
 
         // stage 1: to klib
         if !simple_cmd_wrapper(
@@ -81,7 +73,7 @@ impl KotlincWasm {
                 "{path_to_kotlinc} \
             -Xwasm-target=wasm-wasi \
             -Xrender-internal-diagnostic-names \
-            {flags_for_disabled_warnings} \
+            {warning_flags} \
             -ir-output-dir {path_to_outdir} \
             -ir-output-name {module_name} \
             -libraries {path_to_stdlib} \
@@ -103,7 +95,7 @@ impl KotlincWasm {
                 "{path_to_kotlinc} \
             -Xwasm-target=wasm-wasi \
             -Xrender-internal-diagnostic-names \
-            {flags_for_disabled_warnings} \
+            {warning_flags} \
             -Xir-produce-js \
             -Xinclude={path_to_outdir}/{module_name}.klib \
             -ir-output-dir {path_to_outdir} \
